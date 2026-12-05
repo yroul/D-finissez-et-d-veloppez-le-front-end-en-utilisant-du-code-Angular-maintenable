@@ -1,29 +1,59 @@
 # OlympicGamesStarter
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.0.6.
+Angular application that displays Olympic medals data on a dashboard and a country detail page.
 
-Don't forget to install your node_modules before starting (`npm install`).
+## Prerequisites
 
-## Development server
+- Node.js and npm
+- Angular CLI (project uses Angular 18)
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Install dependencies:
+
+```bash
+npm install
+```
+
+## Run
+
+```bash
+npm start
+# or
+ng serve
+```
+
+Open `http://localhost:4200/`.
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```bash
+npm run build
+```
 
-## Where to start
+## Test
 
-As you can see, an architecture has already been defined for the project. It is just a suggestion, you can choose to use your own. The predefined architecture includes (in addition to the default angular architecture) the following:
+```bash
+npm test -- --watch=false --browsers=ChromeHeadless
+```
 
-- `components` folder: contains every reusable components
-- `pages` folder: contains components used for routing
-- `core` folder: contains the business logic (`services` and `models` folders)
+## Project structure
 
-I suggest you to start by understanding this starter code. Pay an extra attention to the `app-routing.module.ts` and the `olympic.service.ts`.
+```text
+src/app/
+  components/   # Reusable UI components (header, pie chart, line chart)
+  pages/        # Route pages (dashboard, country-detail, not-found)
+  services/     # Data access (DataService)
+  models/       # TypeScript interfaces (Olympic, Participation)
+```
 
-Once mastered, you should continue by creating the typescript interfaces inside the `models` folder. As you can see I already created two files corresponding to the data included inside the `olympic.json`. With your interfaces, improve the code by replacing every `any` by the corresponding interface.
+## Main decisions
 
-You're now ready to implement the requested features.
+- **Data access centralized in `DataService`** (`services/data.service.ts`): pages/components never call `HttpClient` and contain no hardcoded data.
+- **Typed models** (`models/`): `Olympic` and `Participation` interfaces, no `any` in app code.
+- **Simple responsibilities**: pages orchestrate data + navigation; components display inputs and emit UI events.
+- **Routing**: dashboard at `/`, country detail at `/country/:id` (numeric id). Invalid ids redirect to not-found.
+- **Cache**: `DataService` keeps a simple in-memory cache to avoid refetching when navigating between pages.
 
-Good luck!
+## Documentation
+
+- `notes-architecture.md`: step 1 analysis + step 2 target architecture and migration notes.
+- `ARCHITECTURE.md`: implemented architecture and data flow.
