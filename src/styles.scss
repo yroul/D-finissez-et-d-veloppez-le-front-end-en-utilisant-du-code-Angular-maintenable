@@ -42,3 +42,17 @@
     }
 }
 
+.back-link {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 8px 14px;
+    border: 1px solid #0b868f;
+    border-radius: 8px;
+    color: #0b868f;
+    text-decoration: none;
+}
+
+.back-link:focus-visible {
+    outline: 3px solid #0b868f;
+    outline-offset: 2px;
+}
