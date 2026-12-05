@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, map, of, tap, throwError } from 'rxjs';
 import { Olympic } from '../models/olympic';
 
 @Injectable({
@@ -8,11 +8,24 @@ import { Olympic } from '../models/olympic';
 })
 export class DataService {
   private readonly olympicUrl = './assets/mock/olympic.json';
+  private cachedOlympics?: Olympic[];
 
   constructor(private readonly http: HttpClient) {}
 
   getOlympics(): Observable<Olympic[]> {
-    return this.http.get<Olympic[]>(this.olympicUrl);
+    if (this.cachedOlympics) {
+      return of(this.cachedOlympics);
+    }
+
+    return this.http.get<Olympic[]>(this.olympicUrl).pipe(
+      tap((data) => {
+        this.cachedOlympics = data;
+      }),
+      catchError((error: unknown) => {
+        this.cachedOlympics = undefined;
+        return throwError(() => error);
+      })
+    );
   }
 
   getOlympicById(id: number): Observable<Olympic | undefined> {
