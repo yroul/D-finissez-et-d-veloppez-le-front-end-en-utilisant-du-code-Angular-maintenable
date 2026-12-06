@@ -1,11 +1,12 @@
 <section class="country-detail">
-  <p class="status" *ngIf="loading">Loading data...</p>
-  <p class="status status-error" *ngIf="!loading && error">{{ error }}</p>
-
-  <ng-container *ngIf="!loading && !error && titlePage">
-    <app-header [title]="titlePage" [dataEntries]="dataEntries"></app-header>
-    <app-line-chart [years]="lineYears" [medals]="lineMedals"></app-line-chart>
-  </ng-container>
+  @if (loading()) {
+    <p class="status">Loading data...</p>
+  } @else if (error()) {
+    <p class="status status-error">Unable to load country data. Please try again later.</p>
+  } @else if (olympic()) {
+    <app-header [title]="titlePage()" [dataEntries]="dataEntries()" />
+    <app-line-chart [points]="points()" />
+  }
 
   <div class="center">
     <a class="back-link" routerLink="">Go back</a>

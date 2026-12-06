@@ -2,10 +2,14 @@
   <div class="center">
     <div class="title">{{ title }}</div>
   </div>
-  <div class="split" *ngIf="dataEntries.length > 0">
-    <div class="stat" *ngFor="let entry of dataEntries">
-      <p class="stat-label">{{ entry.label }}</p>
-      <p class="stat-value">{{ entry.value }}</p>
+  @if (dataEntries.length > 0) {
+    <div class="split">
+      @for (entry of dataEntries; track entry.label) {
+        <div class="stat">
+          <p class="stat-label">{{ entry.label }}</p>
+          <p class="stat-value">{{ entry.value }}</p>
+        </div>
+      }
     </div>
-  </div>
+  }
 </div>

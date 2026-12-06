@@ -1,4 +1,12 @@
-import { AfterViewInit, Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  Input,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+} from '@angular/core';
 import {
   CategoryScale,
   Chart,
@@ -12,14 +20,19 @@ import {
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip, Legend);
 
+export interface LineChartPoint {
+  year: number;
+  medals: number;
+}
+
 @Component({
   selector: 'app-line-chart',
   templateUrl: './line-chart.component.html',
   styleUrls: ['./line-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LineChartComponent implements AfterViewInit, OnChanges, OnDestroy {
-  @Input() years: number[] = [];
-  @Input() medals: number[] = [];
+  @Input() points: LineChartPoint[] = [];
 
   readonly chartId = 'country-line-chart';
   private chart?: Chart<'line', number[], number>;
@@ -31,7 +44,7 @@ export class LineChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if ((changes['years'] || changes['medals']) && this.viewReady) {
+    if (changes['points'] && this.viewReady) {
       this.renderChart();
     }
   }
@@ -41,7 +54,7 @@ export class LineChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private renderChart(): void {
-    if (!this.viewReady || this.years.length === 0 || this.medals.length === 0) {
+    if (!this.viewReady || this.points.length === 0) {
       return;
     }
 
@@ -49,11 +62,11 @@ export class LineChartComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.chart = new Chart(this.chartId, {
       type: 'line',
       data: {
-        labels: this.years,
+        labels: this.points.map((point) => point.year),
         datasets: [
           {
             label: 'Medals',
-            data: this.medals,
+            data: this.points.map((point) => point.medals),
             backgroundColor: '#0b868f',
             borderColor: '#0b868f',
             tension: 0.2,

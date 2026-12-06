@@ -1,14 +1,13 @@
 <section class="dashboard">
-  <app-header [title]="titlePage" [dataEntries]="dataEntries"></app-header>
+  <app-header [title]="titlePage" [dataEntries]="dataEntries()" />
 
-  <p class="status" *ngIf="loading">Loading data...</p>
-  <p class="status status-error" *ngIf="!loading && error">{{ error }}</p>
-  <p class="status" *ngIf="!loading && !error && pieLabels.length === 0">No data available.</p>
-
-  <app-pie-chart
-    *ngIf="!loading && !error && pieLabels.length > 0"
-    [labels]="pieLabels"
-    [values]="pieValues"
-    (sliceSelected)="onCountrySelected($event)"
-  ></app-pie-chart>
+  @if (loading()) {
+    <p class="status">Loading data...</p>
+  } @else if (error()) {
+    <p class="status status-error">{{ error() }}</p>
+  } @else if (slices().length === 0) {
+    <p class="status">No data available.</p>
+  } @else {
+    <app-pie-chart [slices]="slices()" (sliceSelected)="onSliceSelected($event)" />
+  }
 </section>

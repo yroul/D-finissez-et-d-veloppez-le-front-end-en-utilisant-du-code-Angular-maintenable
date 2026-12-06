@@ -1,76 +1,82 @@
-import { Component } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
-import { EMPTY, map, switchMap } from 'rxjs';
-import { HeaderDataEntry } from '../../components/header/header.component';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { HeaderComponent, HeaderDataEntry } from '../../components/header/header.component';
+import { LineChartComponent, LineChartPoint } from '../../components/line-chart/line-chart.component';
 import { Olympic } from '../../models/olympic';
 import { DataService } from '../../services/data.service';
 
+type CountryState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'not-found' }
+  | { status: 'ready'; olympic: Olympic };
+
 @Component({
   selector: 'app-country-detail',
+  imports: [HeaderComponent, LineChartComponent, RouterLink],
   templateUrl: './country-detail.component.html',
   styleUrls: ['./country-detail.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CountryDetailComponent {
-  titlePage = '';
-  dataEntries: HeaderDataEntry[] = [];
-  lineYears: number[] = [];
-  lineMedals: number[] = [];
-  loading = true;
-  error = '';
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly dataService = inject(DataService);
 
-  constructor(
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly dataService: DataService
-  ) {
-    this.route.paramMap
-      .pipe(
-        map((params) => Number(params.get('id'))),
-        switchMap((id) => {
-          if (!Number.isInteger(id) || id <= 0) {
-            this.loading = false;
-            this.router.navigate(['not-found']);
-            return EMPTY;
-          }
-          this.loading = true;
-          this.error = '';
-          return this.dataService.getOlympicById(id);
-        }),
-        takeUntilDestroyed()
-      )
-      .subscribe({
-        next: (olympic) => {
-          if (!olympic) {
-            this.loading = false;
-            this.router.navigate(['not-found']);
-            return;
-          }
-          this.loading = false;
-          this.buildCountryData(olympic);
-        },
-        error: () => {
-          this.loading = false;
-          this.error = 'Unable to load country data. Please try again later.';
-        },
-      });
-  }
+  private readonly state = toSignal(
+    this.route.paramMap.pipe(
+      map((params) => Number(params.get('id'))),
+      switchMap((id) => {
+        if (!Number.isInteger(id) || id <= 0) {
+          return of({ status: 'not-found' } as CountryState);
+        }
+        return this.dataService.getOlympicById(id).pipe(
+          map((olympic) =>
+            olympic
+              ? ({ status: 'ready', olympic } as CountryState)
+              : ({ status: 'not-found' } as CountryState)
+          ),
+          startWith({ status: 'loading' } as CountryState),
+          catchError(() => of({ status: 'error' } as CountryState))
+        );
+      })
+    ),
+    { requireSync: true }
+  );
 
-  private buildCountryData(olympic: Olympic): void {
-    this.titlePage = olympic.country;
-    this.lineYears = olympic.participations.map((participation) => participation.year);
-    this.lineMedals = olympic.participations.map((participation) => participation.medalsCount);
+  readonly loading = computed(() => this.state().status === 'loading');
+  readonly error = computed(() => this.state().status === 'error');
+  readonly olympic = computed(() => {
+    const state = this.state();
+    return state.status === 'ready' ? state.olympic : undefined;
+  });
 
-    const totalMedals = this.lineMedals.reduce((sum, value) => sum + value, 0);
-    const totalAthletes = olympic.participations.reduce(
-      (sum, participation) => sum + participation.athleteCount,
-      0
-    );
-
-    this.dataEntries = [
+  readonly titlePage = computed(() => this.olympic()?.country ?? '');
+  readonly points = computed<LineChartPoint[]>(() =>
+    (this.olympic()?.participations ?? []).map((participation) => ({
+      year: participation.year,
+      medals: participation.medalsCount,
+    }))
+  );
+  readonly dataEntries = computed<HeaderDataEntry[]>(() => {
+    const olympic = this.olympic();
+    if (!olympic) {
+      return [];
+    }
+    return [
       { label: 'Number of entries', value: olympic.participations.length },
-      { label: 'Total number of medals', value: totalMedals },
-      { label: 'Total number of athletes', value: totalAthletes },
+      { label: 'Total number of medals', value: olympic.participations.reduce((sum, p) => sum + p.medalsCount, 0) },
+      { label: 'Total number of athletes', value: olympic.participations.reduce((sum, p) => sum + p.athleteCount, 0) },
     ];
+  });
+
+  constructor() {
+    effect(() => {
+      if (this.state().status === 'not-found') {
+        this.router.navigate(['not-found']);
+      }
+    });
   }
 }

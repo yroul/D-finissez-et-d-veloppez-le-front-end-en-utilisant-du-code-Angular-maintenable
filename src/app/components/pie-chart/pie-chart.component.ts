@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -12,15 +13,21 @@ import { ArcElement, Chart, Legend, PieController, Tooltip } from 'chart.js';
 
 Chart.register(PieController, ArcElement, Tooltip, Legend);
 
+export interface PieSlice {
+  id: number;
+  name: string;
+  value: number;
+}
+
 @Component({
   selector: 'app-pie-chart',
   templateUrl: './pie-chart.component.html',
   styleUrls: ['./pie-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PieChartComponent implements AfterViewInit, OnChanges, OnDestroy {
-  @Input() labels: string[] = [];
-  @Input() values: number[] = [];
-  @Output() sliceSelected = new EventEmitter<string>();
+  @Input() slices: PieSlice[] = [];
+  @Output() sliceSelected = new EventEmitter<number>();
 
   readonly chartId = 'dashboard-pie-chart';
   private chart?: Chart<'pie', number[], string>;
@@ -32,7 +39,7 @@ export class PieChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if ((changes['labels'] || changes['values']) && this.viewReady) {
+    if (changes['slices'] && this.viewReady) {
       this.renderChart();
     }
   }
@@ -42,7 +49,7 @@ export class PieChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private renderChart(): void {
-    if (!this.viewReady || this.labels.length === 0 || this.values.length === 0) {
+    if (!this.viewReady || this.slices.length === 0) {
       return;
     }
 
@@ -50,11 +57,11 @@ export class PieChartComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.chart = new Chart(this.chartId, {
       type: 'pie',
       data: {
-        labels: this.labels,
+        labels: this.slices.map((slice) => slice.name),
         datasets: [
           {
             label: 'Medals',
-            data: this.values,
+            data: this.slices.map((slice) => slice.value),
             backgroundColor: ['#0b868f', '#adc3de', '#7a3c53', '#8f6263', 'orange', '#94819d'],
             hoverOffset: 4,
           },
@@ -72,10 +79,9 @@ export class PieChartComponent implements AfterViewInit, OnChanges, OnDestroy {
           if (points.length === 0) {
             return;
           }
-          const index = points[0].index;
-          const label = this.labels[index];
-          if (label) {
-            this.sliceSelected.emit(label);
+          const selectedSlice = this.slices[points[0].index];
+          if (selectedSlice) {
+            this.sliceSelected.emit(selectedSlice.id);
           }
         },
       },
