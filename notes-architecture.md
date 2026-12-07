@@ -5,19 +5,37 @@ Aucun composant d'UI, seulement des pages (home, country).
 ### Navigation home <-> country (P3 - mauvaise performance sur grand dataset)
 Les données sur la home sont téléchargées à chaque fois (car le composant se monte/démonte) -> Un service pour les données règle le problème car c'est un Singleton.
 
+- src/app/pages/home/home.component.ts:22 et src/app/pages/country/country.component.ts:27 : this.http.get<any[]>(this.olympicUrl).subscribe(...) dans chaque ngOnInit.
+- URL dupliquée : home.component.ts:12 et country.component.ts:13.
+
+
 ### Pays inexistants : erreur non gérée (P1 - casse l'appli)
 Si on tape un nom de pays non géré dans l'URL, on tente quand même le fetch et ça casse.
+
+- src/app/pages/country/country.component.ts:30 : data.find(...) peut retourner undefined.
+- src/app/pages/country/country.component.ts:31 :
+this.titlePage = selectedCountry.country;
+Si selectedCountry est undefined, cela lève Cannot read properties of undefined (reading 'country').
+- Le callback d’erreur country.component.ts:42-44 ne gère que les erreurs HTTP, pas cette exception levée dans le next.
+- app-routing.module.ts:13-15 accepte n’importe quel countryName ; la route not-found (:17-24) n’est utilisée que pour les chemins inconnus, pas pour un pays inconnu.
 
 ### Responsive (P2 - Mauvaise UX pour certains utilisateurs)
 En dessous de 230px, cela peut devenir compliqué : le pie chart diminue en taille de manière linéaire, mais pas le header. On se retrouve avec les données du header qui prennent toute la taille disponible et un pie chart probablement impossible à cliquer précisément avec les doigts tellement il est petit.
 
+- src/app/pages/home/home.component.scss : fichier vide (0 octet), aucune règle responsive.
+- src/styles.scss:19-24 : .split { display: flex; flex-direction: row; gap: 20px; } sans flex-wrap ni media query.
+
 ## Chargement (P2 - Mauvaise UX pour certains utilisateurs)
 Pas d'indicateur de chargement si latence réseau.
+- Aucun état isLoading.
 
 ## Problèmes Techniques
 
 ### Subscriptions jamais nettoyées (P1 - perf)
 Les `subscribe()` ne sont jamais nettoyés (par exemple dans un `ngOnDestroy` manuellement ou en utilisant `takeUntilDestroyed()`).
+
+- Aucun ngOnDestroy ni takeUntilDestroyed : les classes (home.component.ts:11, country.component.ts:12) n’implémentent que OnInit.
+- Pas grave sur le HTTP car ce clos automatiquement après réponse, mais embetant pour le paramMap.
 
 ### Header (P1 - maintenabilité)
 Le seul composant que je vois clairement comme réutilisable pour l'instant, c'est le header.
@@ -38,6 +56,8 @@ classDiagram
 ```
 
 Ce composant est à la fois sur la page home et sur la page country.
+- Markup dupliqué : home.component.html:5-17 et country.component.html:3-19 (.center + .split).
+- Titre et données propres à chaque page : home.component.ts:17 (titlePage) et country.component.ts:15.
 
 
 ### Testing (P2 - Maintenabilité / DX)
@@ -56,6 +76,10 @@ Les deux composants home et country font tout : affichage (UI), data fetching.
 
 ### Problème de performances potentiel (P1 - Maintenabilité)
 Dans les deux composants, les données sont parcourues plusieurs fois. C'est optimisable.
+- home.component.ts:26 : data.map(...).flat() puis Set pour les années.
+- home.component.ts:27 : data.map(...) pour les pays.
+- home.component.ts:29-30 : data.map(...) pour les médailles, puis medals.map(...reduce(...)).
+- country.component.ts:32-38 : participations.map(...) quatre fois (entries, years, medals, athletes), plus deux reduce.
 
 
 ### TypeScript pour rien (P3 - DX)
@@ -68,7 +92,8 @@ Pas énorme en soi, mais sortir la logique d'accès aux données les ferait gran
 
 ### console.log (P3)
 Deux instances présentes, c'est vrai, mais qui fonctionnellement ne gênent en rien.
-
+- src/app/pages/home/home.component.ts:24.
+- src/app/pages/home/home.component.ts:35.
 
 ## Accessibilité (P2)
 
