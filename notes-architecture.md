@@ -2,24 +2,24 @@
 Aucun composant d'UI, seulement des pages (home, country).
 
 ## Problèmes fonctionnels
-### Navigation home <-> country
+### Navigation home <-> country (P3 - mauvaise performance sur grand dataset)
 Les données sur la home sont téléchargées à chaque fois (car le composant se monte/démonte) -> Un service pour les données règle le problème car c'est un Singleton.
 
-### Pays inexistant : erreur non gérée
+### Pays inexistants : erreur non gérée (P1 - casse l'appli)
 Si on tape un nom de pays non géré dans l'URL, on tente quand même le fetch et ça casse.
 
-### Responsive
+### Responsive (P2 - Mauvaise UX pour certains utilisateurs)
 En dessous de 230px, cela peut devenir compliqué : le pie chart diminue en taille de manière linéaire, mais pas le header. On se retrouve avec les données du header qui prennent toute la taille disponible et un pie chart probablement impossible à cliquer précisément avec les doigts tellement il est petit.
 
-## Chargement
+## Chargement (P2 - Mauvaise UX pour certains utilisateurs)
 Pas d'indicateur de chargement si latence réseau.
 
 ## Problèmes Techniques
 
-### Subscriptions jamais nettoyées
+### Subscriptions jamais nettoyées (P1 - perf)
 Les `subscribe()` ne sont jamais nettoyés (par exemple dans un `ngOnDestroy` manuellement ou en utilisant `takeUntilDestroyed()`).
 
-### Header
+### Header (P1 - maintenabilité)
 Le seul composant que je vois clairement comme réutilisable pour l'instant, c'est le header.
 
 ```mermaid
@@ -40,7 +40,7 @@ classDiagram
 Ce composant est à la fois sur la page home et sur la page country.
 
 
-### Testing
+### Testing (P2 - Maintenabilité / DX)
 Des tests de base mais qui ne passent pas (mauvais titre attendu) :
 ```
 expect(app.title).toEqual('olympic-games-starter');
@@ -48,29 +48,29 @@ expect(app.title).toEqual('olympic-games-starter');
 Pas de test sur les composants.
 
 
-### Deprecated Angular Version
+### Deprecated Angular Version (P2 - Maintenabilité / DX)
 Porte ouverte, je ne sais pas si c'est volontaire ou si c'est parce que le cours n'est pas à jour, mais la [V18 n'est plus maintenue](https://versionlog.com/angular/18.0/).
 
-### Pas de Single Responsibility
+### Pas de Single Responsibility (P1 - Maintenabilité)
 Les deux composants home et country font tout : affichage (UI), data fetching.
 
-### Problème de performances potentiel
+### Problème de performances potentiel (P1 - Maintenabilité)
 Dans les deux composants, les données sont parcourues plusieurs fois. C'est optimisable.
 
 
-### TypeScript pour rien
+### TypeScript pour rien (P3 - DX)
 Porte ouverte car c'est mentionné littéralement dans le cours, mais TypeScript pour mettre `any` partout, c'est comme ne pas le mettre. Dans le même ordre d'idée, un petit linter ne ferait pas de mal.
 
-### Taille des composants
+### Taille des composants (P2 - Maintenabilité)
 Pas énorme en soi, mais sortir la logique d'accès aux données les ferait grandement maigrir.
 
 
 
-### console.log
+### console.log (P3)
 Deux instances présentes, c'est vrai, mais qui fonctionnellement ne gênent en rien.
 
 
-## Accessibilité
+## Accessibilité (P2)
 
 Via les dev tools de Firefox :
 ### Contraste
@@ -82,7 +82,7 @@ Canvas du pie chart.
 
 ## Étape 2 — Architecture cible proposée
 
-### Arborescence cible (virtuelle)
+### Arborescence cible (Refactor Angular V18)
 
 ```text
 src/app/
@@ -162,3 +162,31 @@ src/app/
 - Guide officiel : https://angular.dev/update-guide ; compatibilité versions/Node/TypeScript/rxjs : https://angular.dev/reference/releases.
 - Cible “full Angular 22” : standalone (`bootstrapApplication`, `provideRouter`, `provideHttpClient`), nouveau control flow (`@if` / `@for`), `inject()` / `DestroyRef.takeUntilDestroyed()` quand pertinent, retrait de `AppModule` / `AppRoutingModule`.
 - **Vérifications à chaque palier** : `ng serve`, `ng build`, `ng test` ; parcours manuel complet (dashboard : données, pie chart, clic → détail ; détail : KPIs, line chart, retour ; ID invalide → not-found/message ; chargement/erreur) ; console navigateur propre.
+
+
+## Arborescence de l'application (Angular V22)
+
+```mermaid
+mindmap
+  root((src/app))
+    components
+      header
+        header.component.*
+      pie-chart
+        pie-char.component.*
+      line-chart
+        line-chart.component.*
+    pages
+      dashboard
+      country-detail
+      not-found
+    models
+      olympic.ts
+      participation.ts
+    services
+      data.service.ts
+    Fichiers racine
+      app.routes.ts
+      app.config.ts
+      app.component.*
+```
