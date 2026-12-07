@@ -1,65 +1,69 @@
 # Architecture
 
-## Overview
+## Vue d'ensemble
 
-This Angular 18 application displays Olympic medals data (dashboard + country detail) from a local mock JSON file. The structure separates route pages, reusable UI components, data access, and typed models so the data source can later be replaced by a real REST API without changing the pages or components.
+Cette application Angular 22 affiche des données sur les médailles olympiques (tableau de bord + détail d'un pays) à partir d'un fichier JSON mock local. L'application est en **standalone** (sans `NgModule`) et sépare les pages de route, les composants UI réutilisables, l'accès aux données et les modèles typés, afin de pouvoir remplacer plus tard la source mock par une vraie API REST sans modifier les pages ni les composants.
 
-## Folder structure
+## Structure des dossiers
 
 ```text
 src/app/
 ├── components/
-│   ├── header/                  # Reusable title + KPI entries
-│   ├── pie-chart/               # Reusable pie chart (emits selected country label)
-│   └── line-chart/              # Reusable line chart
+│   ├── header/                  # Titre + indicateurs clés (KPI) réutilisables
+│   ├── pie-chart/               # Graphique camembert réutilisable (émet l'id du pays sélectionné)
+│   └── line-chart/              # Graphique linéaire réutilisable
 ├── pages/
-│   ├── dashboard/               # Dashboard page (route: '')
-│   ├── country-detail/          # Country detail page (route: 'country/:id')
-│   └── not-found/               # Not found page
+│   ├── dashboard/               # Page tableau de bord (route : '')
+│   ├── country-detail/          # Page détail pays (route : 'country/:id')
+│   └── not-found/               # Page 404
 ├── models/
-│   ├── olympic.ts               # Olympic interface
-│   └── participation.ts         # Participation interface
+│   ├── olympic.ts               # Interface Olympic
+│   └── participation.ts         # Interface Participation
 ├── services/
-│   └── data.service.ts          # Single data access point
-├── app-routing.module.ts
-├── app.module.ts
-└── app.component.*
+│   └── data.service.ts          # Point d'accès unique aux données
+├── app.config.ts                # Configuration de l'application (providers)
+├── app.routes.ts                # Définition des routes
+├── app.component.*              # Composant racine (shell avec router-outlet)
 ```
 
-## Components and pages
+## Composants et pages
 
-- `HeaderComponent` (`components/header`): display-only component. Inputs: `title` and `dataEntries` (`label`/`value`). Used by both pages.
-- `PieChartComponent` (`components/pie-chart`): display-only chart component. Inputs: `labels` and `values`. Emits `sliceSelected` with the clicked country label; it does not navigate.
-- `LineChartComponent` (`components/line-chart`): display-only chart component. Inputs: `years` and `medals`.
-- `DashboardComponent` (`pages/dashboard`): loads Olympics through `DataService`, computes KPIs (number of JOs, number of countries) and medals totals per country, passes data to child components, and navigates to `country/:id` when a slice is selected.
-- `CountryDetailComponent` (`pages/country-detail`): reads the numeric `id` route parameter, loads one country through `DataService`, redirects to not-found for invalid/unknown ids, computes KPIs (entries, medals, athletes), and passes data to child components.
-- `NotFoundComponent` (`pages/not-found`): fallback page for unknown routes or unknown country ids.
+- `HeaderComponent` (`components/header`) : composant d'affichage uniquement. Entrées (`@Input`) : `title` et `dataEntries` (`label`/`value`). Utilisé par les deux pages.
+- `PieChartComponent` (`components/pie-chart`) : composant d'affichage de type camembert. Entrée : `slices` (`id`, `name`, `value`). Émet `sliceSelected` avec l'`id` numérique du pays cliqué ; il ne gère pas la navigation.
+- `LineChartComponent` (`components/line-chart`) : composant d'affichage de type courbe. Entrée : `points` (`year`, `medals`).
+- `DashboardComponent` (`pages/dashboard`) : charge les données via `DataService`, calcule les KPI (nombre de JO, nombre de pays) et le total de médailles par pays, puis transmet les données aux composants enfants. Il navigue vers `country/:id` lorsqu'une part du camembert est sélectionnée.
+- `CountryDetailComponent` (`pages/country-detail`) : lit le paramètre de route numérique `id`, charge le pays correspondant via `DataService`, redirige vers la page not-found si l'id est invalide ou inconnu, calcule les KPI (participations, médailles, athlètes) et transmet les données aux composants enfants.
+- `NotFoundComponent` (`pages/not-found`) : page de repli pour les routes inconnues ou les id de pays inconnus.
 
-## Data service
+Tous les composants sont standalone et utilisent `ChangeDetectionStrategy.OnPush`.
 
-`DataService` (`services/data.service.ts`, `providedIn: 'root'`) is the only place that accesses data:
+## Service de données
 
-- `getOlympics(): Observable<Olympic[]>` loads `./assets/mock/olympic.json` via `HttpClient`.
-- `getOlympicById(id: number): Observable<Olympic | undefined>` derives one country from `getOlympics()`.
-- It keeps a simple in-memory cache (`cachedOlympics`) to avoid refetching when navigating dashboard <-> country detail.
-- On HTTP error it clears the cache and propagates the error so pages can display an error state.
+`DataService` (`services/data.service.ts`, `providedIn: 'root'`) est le seul endroit qui accède aux données :
 
-## Data flow
+- `getOlympics(): Observable<Olympic[]>` charge `./assets/mock/olympic.json` via `HttpClient`.
+- `getOlympicById(id: number): Observable<Olympic | undefined>` dérive un pays à partir de `getOlympics()`.
+- Il conserve un cache en mémoire simple sous forme d'`Observable` partagé (`shareReplay`) pour éviter de refaire la requête lors de la navigation tableau de bord <-> détail.
+- En cas d'erreur HTTP, il réinitialise le cache puis propage l'erreur pour que les pages puissent afficher un état d'erreur.
 
-1. A page subscribes to `DataService` (dashboard) or to `route.paramMap` + `switchMap` -> `DataService` (country detail).
-2. `DataService` returns typed `Olympic` data from cache or from the mock JSON.
-3. The page transforms data into simple view inputs (`dataEntries`, chart labels/values).
-4. Display components render the UI. User chart interaction emits an event back to the page, which handles navigation.
+## Flux de données
 
-## Design decisions
+1. Une page construit son état à partir de `DataService` (dashboard) ou de `route.paramMap` + `switchMap` -> `DataService` (détail pays), puis l'expose sous forme de signaux (`toSignal` / `computed`).
+2. `DataService` retourne des données `Olympic` typées depuis le cache ou depuis le JSON mock.
+3. La page transforme les données en entrées d'affichage simples (`dataEntries`, `slices`, `points`).
+4. Les composants d'affichage rendent l'UI. Une interaction utilisateur sur le graphique émet un événement vers la page, qui gère la navigation.
 
-- **Singleton service**: one shared `DataService` instance (`providedIn: 'root'`) for shared data access/cache.
-- **Separation of responsibilities**: pages orchestrate/navigation/error handling; components only display; service only handles data access.
-- **No `any` in app code**: data is typed with `Olympic` and `Participation`.
-- **Route by id**: country detail uses `country/:id` (numeric id) and redirects invalid ids to not-found.
+## Choix de conception
 
-## API-ready / next step
+- **Application standalone** : pas de `NgModule` ; le bootstrap et les providers sont déclarés dans `app.config.ts` (`provideRouter`, `provideHttpClient(withXhr())`, etc.).
+- **Routes lazy-loadées** : chaque page est chargée via `loadComponent` dans `app.routes.ts`.
+- **Service singleton** : une seule instance de `DataService` (`providedIn: 'root'`) pour mutualiser l'accès aux données et le cache.
+- **Séparation des responsabilités** : les pages orchestrent (données, navigation, gestion d'erreur) ; les composants affichent uniquement ; le service gère uniquement l'accès aux données.
+- **Signaux Angular** : l'état des pages est dérivé avec `toSignal`, `computed` (et `effect` pour la redirection du détail pays), avec `ChangeDetectionStrategy.OnPush`.
+- **Injection par `inject()`** : les dépendances sont injectées via la fonction `inject()` plutôt que par le constructeur.
+- **Pas de `any` dans le code applicatif** : les données sont typées avec `Olympic` et `Participation`.
+- **Route par id** : le détail pays utilise `country/:id` (id numérique) et redirige les id invalides vers not-found.
 
-To connect a real REST API, only `DataService` should change (replace the mock URL and adapt mapping if needed). Pages/components keep the same contract.
+## Évolution vers une API réelle
 
-Planned next step (separate commit): migrate Angular 18 to Angular 22 (standalone, new control flow, `inject()`), as documented in `notes-architecture.md`.
+Pour connecter une vraie API REST, seul `DataService` devrait changer (remplacer l'URL mock et adapter le mapping si nécessaire). Les pages et composants conservent le même contrat.
