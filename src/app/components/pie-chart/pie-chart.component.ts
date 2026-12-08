@@ -69,8 +69,7 @@ export class PieChartComponent implements AfterViewInit, OnChanges, OnDestroy {
       },
       options: {
         responsive: true,
-        maintainAspectRatio: true,
-        aspectRatio: 2.2,
+        maintainAspectRatio: false,
         onClick: (event) => {
           if (!event.native || !this.chart) {
             return;

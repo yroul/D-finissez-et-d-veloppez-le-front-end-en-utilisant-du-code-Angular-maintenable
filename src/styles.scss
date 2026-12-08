@@ -12,6 +12,17 @@
   color: var(--pico-del-color);
 }
 
+.chart-container {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.chart-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: clamp(280px, 55vw, 440px);
+}
+
 // Mobile (<= 767px): 4 columns, vertical stack
 .page-grid {
   display: grid;
