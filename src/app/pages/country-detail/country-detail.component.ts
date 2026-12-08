@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { HeaderComponent, HeaderDataEntry } from '../../components/header/header.component';
 import { LineChartComponent, LineChartPoint } from '../../components/line-chart/line-chart.component';
@@ -22,7 +22,6 @@ type CountryState =
 })
 export class CountryDetailComponent {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly dataService = inject(DataService);
 
   private readonly state = toSignal(
@@ -48,6 +47,7 @@ export class CountryDetailComponent {
 
   readonly loading = computed(() => this.state().status === 'loading');
   readonly error = computed(() => this.state().status === 'error');
+  readonly notFound = computed(() => this.state().status === 'not-found');
   readonly olympic = computed(() => {
     const state = this.state();
     return state.status === 'ready' ? state.olympic : undefined;
@@ -73,12 +73,4 @@ export class CountryDetailComponent {
       { label: 'Total number of athletes', value: olympic.participations.reduce((sum, p) => sum + p.athleteCount, 0) },
     ];
   });
-
-  constructor() {
-    effect(() => {
-      if (this.state().status === 'not-found') {
-        this.router.navigate(['not-found']);
-      }
-    });
-  }
 }

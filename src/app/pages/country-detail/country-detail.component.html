@@ -2,13 +2,17 @@
   @if (loading()) {
     <p class="status">Loading data...</p>
   } @else if (error()) {
-    <p class="status status-error">Unable to load country data. Please try again later.</p>
+    <p class="status status-error" role="alert">Unable to load country data. Please try again later.
+    </p>
+    
+  } @else if (notFound()) {
+    <p class="status status-error" role="alert">Country not found. Please check the URL or go back.</p>
   } @else if (olympic()) {
     <app-header [title]="titlePage()" [dataEntries]="dataEntries()" />
     <app-line-chart [points]="points()" />
   }
 
-  <div class="back-link-container">
-    <a routerLink="">Go back</a>
+  <div class="back-button-container">
+    <button type="button" routerLink="/" aria-label="Go back to dashboard">Go back</button>
   </div>
 </section>
