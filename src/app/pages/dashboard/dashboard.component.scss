@@ -1,13 +1,8 @@
-.dashboard {
-  padding: 16px;
-}
-
 .status {
   text-align: center;
-  margin: 16px 0;
-  color: #444;
+  margin: 1rem 0;
 }
 
 .status-error {
-  color: #b00020;
+  color: var(--pico-del-color);
 }

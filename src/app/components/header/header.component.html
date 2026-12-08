@@ -1,15 +1,13 @@
-<div class="header">
-  <div class="center">
-    <div class="title">{{ title }}</div>
-  </div>
+<header class="page-header">
+  <h1>{{ title }}</h1>
   @if (dataEntries.length > 0) {
-    <div class="split">
+    <div class="stats">
       @for (entry of dataEntries; track entry.label) {
-        <div class="stat">
-          <p class="stat-label">{{ entry.label }}</p>
-          <p class="stat-value">{{ entry.value }}</p>
-        </div>
+        <article class="stat-card">
+          <div>{{ entry.label }}</div>
+          <div><strong>{{ entry.value }}</strong></div>
+        </article>
       }
     </div>
   }
-</div>
+</header>
