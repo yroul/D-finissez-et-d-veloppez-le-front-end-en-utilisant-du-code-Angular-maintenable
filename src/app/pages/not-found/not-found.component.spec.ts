@@ -20,4 +20,18 @@ describe('NotFoundComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should render the fallback message', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toBe('No corresponding page found');
+  });
+
+  it('should render a link back to the dashboard', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const link = compiled.querySelector('a[routerLink]');
+
+    expect(link).not.toBeNull();
+    expect(link?.textContent).toContain('Go back');
+    expect(link?.getAttribute('href')).toBe('/');
+  });
 });
