@@ -65,6 +65,17 @@ Tous les composants sont standalone et utilisent `ChangeDetectionStrategy.OnPush
 - **Route par id** : le détail pays utilise `country/:id` (id numérique) et affiche un message d'erreur inline si l'id est invalide ou introuvable.
 - **Mise en page responsive et styles partagés** : `src/styles.scss` s'appuie sur PicoCSS et définit la grille `.page-grid` (`4` colonnes `<= 767px`, `8` colonnes `768–1199px`, `12` colonnes `>= 1200px` côte à côte), les classes d'état `.status` / `.status-error` et le conteneur `.chart-canvas-wrapper` pour un dimensionnement fluide des graphiques Chart.js sur mobile.
 
+## Tests
+
+Les specs sont colocalisés avec le code (`*.spec.ts`) et exécutés avec Karma/Jasmine (`npm test -- --watch=false --browsers=ChromeHeadless`) :
+
+- `DataService` : chargement HTTP, cache partagé, recherche par id et réinitialisation du cache après erreur ;
+- composants réutilisables : entrées de `Header`, rendu/interaction/infobulle de `PieChart`, rendu et mise à jour de `LineChart` ;
+- pages : états loading/error/empty/not-found/ready, KPI, tris et classes de grille responsive ;
+- routing : pages lazy-loadées, id pays invalide, redirection `**` et navigation retour via `RouterTestingHarness`.
+
+Les fixtures partagées et helpers Chart.js sont dans `src/app/testing/`. L'US-05 (mobile) est couverte par des assertions de contrat DOM/CSS, pas par un rendu multi-viewport réel.
+
 ## Évolution vers une API réelle
 
 Pour connecter une vraie API REST, seul `DataService` devrait changer (remplacer l'URL mock et adapter le mapping si nécessaire). Les pages et composants conservent le même contrat.

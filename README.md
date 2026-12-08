@@ -35,6 +35,15 @@ npm run build
 npm test -- --watch=false --browsers=ChromeHeadless
 ```
 
+Unit tests are colocated with the source (`*.spec.ts`) and cover:
+
+- `DataService`: HTTP loading, shared in-memory cache, country lookup and retry after an error.
+- Reusable components: `HeaderComponent` inputs, `PieChartComponent` rendering/click/tooltip and `LineChartComponent` rendering/updates.
+- Pages: loading, error, empty, not-found and ready states, KPI values, chart inputs and grid slot classes.
+- Routing: lazy-loaded pages, invalid country ids, unknown route redirect and back navigation via `RouterTestingHarness`.
+
+Shared fixtures and chart test helpers live in `src/app/testing/`.
+
 ## Project structure
 
 ```text
@@ -60,7 +69,7 @@ src/app/
 - **Mock data only**: data is read statically from `src/assets/mock/olympic.json` without server persistence or pagination.
 - **Chart accessibility**: Chart.js renders onto `<canvas>` elements (`role="img"` and `aria-label` are set, but individual pie slices are not keyboard-navigable).
 - **Fixed pie palette**: `PieChartComponent` defines 6 slice colors; additional countries in a larger dataset would need an expanded or generated palette.
-- **Test coverage**: unit tests currently cover `AppComponent` and `NotFoundComponent`; `DataService`, pages, and chart components do not yet have dedicated specs.
+- **Responsive testing**: mobile/tablet/desktop behaviour is guarded by DOM/CSS contract assertions (grid classes, chart wrapper and Chart.js options), not by real viewport rendering; visual end-to-end checks remain manual.
 
 ## Documentation
 
