@@ -29,11 +29,11 @@ src/app/
 ## Composants et pages
 
 - `HeaderComponent` (`components/header`) : composant d'affichage uniquement. Entrées (`@Input`) : `title` et `dataEntries` (`label`/`value`). Utilisé par les deux pages.
-- `PieChartComponent` (`components/pie-chart`) : composant d'affichage de type camembert. Entrée : `slices` (`id`, `name`, `value`). Émet `sliceSelected` avec l'`id` numérique du pays cliqué ; il ne gère pas la navigation.
-- `LineChartComponent` (`components/line-chart`) : composant d'affichage de type courbe. Entrée : `points` (`year`, `medals`).
-- `DashboardComponent` (`pages/dashboard`) : charge les données via `DataService`, calcule les KPI (nombre de JO, nombre de pays) et le total de médailles par pays, puis transmet les données aux composants enfants. Il navigue vers `country/:id` lorsqu'une part du camembert est sélectionnée.
-- `CountryDetailComponent` (`pages/country-detail`) : lit le paramètre de route numérique `id`, charge le pays correspondant via `DataService`, redirige vers la page not-found si l'id est invalide ou inconnu, calcule les KPI (participations, médailles, athlètes) et transmet les données aux composants enfants.
-- `NotFoundComponent` (`pages/not-found`) : page de repli pour les routes inconnues ou les id de pays inconnus.
+- `PieChartComponent` (`components/pie-chart`) : composant d'affichage de type camembert. Entrée : `slices` (`id`, `name`, `value`). Configure une infobulle personnalisée au survol (fond `#0b868f`, sans carré de couleur, valeur préfixée par `🏅`) et s'adapte au conteneur responsive (`maintainAspectRatio: false`). Émet `sliceSelected` avec l'`id` numérique du pays cliqué ; il ne gère pas la navigation.
+- `LineChartComponent` (`components/line-chart`) : composant d'affichage de type courbe. Entrée : `points` (`year`, `medals`). Utilise `maintainAspectRatio: false` dans `.chart-canvas-wrapper` pour préserver sa lisibilité sur mobile.
+- `DashboardComponent` (`pages/dashboard`) : charge les données via `DataService`, calcule les KPI (nombre de JO, nombre de pays) et le total de médailles par pays (trié par nombre de médailles), puis transmet les données aux composants enfants. Il navigue vers `country/:id` lorsqu'une part du camembert est sélectionnée.
+- `CountryDetailComponent` (`pages/country-detail`) : lit le paramètre de route numérique `id`, charge le pays correspondant via `DataService`, affiche un message d'erreur inline avec bouton retour si l'id est invalide/inconnu ou en cas d'erreur de chargement, calcule les KPI (participations, médailles, athlètes), trie les points par année croissante et transmet les données aux composants enfants.
+- `NotFoundComponent` (`pages/not-found`) : page de repli pour les routes inconnues (`**`).
 
 Tous les composants sont standalone et utilisent `ChangeDetectionStrategy.OnPush`.
 
@@ -50,7 +50,7 @@ Tous les composants sont standalone et utilisent `ChangeDetectionStrategy.OnPush
 
 1. Une page construit son état à partir de `DataService` (dashboard) ou de `route.paramMap` + `switchMap` -> `DataService` (détail pays), puis l'expose sous forme de signaux (`toSignal` / `computed`).
 2. `DataService` retourne des données `Olympic` typées depuis le cache ou depuis le JSON mock.
-3. La page transforme les données en entrées d'affichage simples (`dataEntries`, `slices`, `points`).
+3. La page transforme et trie les données en entrées d'affichage simples (`dataEntries`, `slices` triées par total de médailles, `points` triés par année croissante).
 4. Les composants d'affichage rendent l'UI. Une interaction utilisateur sur le graphique émet un événement vers la page, qui gère la navigation.
 
 ## Choix de conception
@@ -59,10 +59,11 @@ Tous les composants sont standalone et utilisent `ChangeDetectionStrategy.OnPush
 - **Routes lazy-loadées** : chaque page est chargée via `loadComponent` dans `app.routes.ts`.
 - **Service singleton** : une seule instance de `DataService` (`providedIn: 'root'`) pour mutualiser l'accès aux données et le cache.
 - **Séparation des responsabilités** : les pages orchestrent (données, navigation, gestion d'erreur) ; les composants affichent uniquement ; le service gère uniquement l'accès aux données.
-- **Signaux Angular** : l'état des pages est dérivé avec `toSignal`, `computed` (et `effect` pour la redirection du détail pays), avec `ChangeDetectionStrategy.OnPush`.
+- **Signaux Angular** : l'état des pages est dérivé avec `toSignal` et `computed`, avec `ChangeDetectionStrategy.OnPush`.
 - **Injection par `inject()`** : les dépendances sont injectées via la fonction `inject()` plutôt que par le constructeur.
 - **Pas de `any` dans le code applicatif** : les données sont typées avec `Olympic` et `Participation`.
-- **Route par id** : le détail pays utilise `country/:id` (id numérique) et redirige les id invalides vers not-found.
+- **Route par id** : le détail pays utilise `country/:id` (id numérique) et affiche un message d'erreur inline si l'id est invalide ou introuvable.
+- **Mise en page responsive et styles partagés** : `src/styles.scss` s'appuie sur PicoCSS et définit la grille `.page-grid` (`4` colonnes `<= 767px`, `8` colonnes `768–1199px`, `12` colonnes `>= 1200px` côte à côte), les classes d'état `.status` / `.status-error` et le conteneur `.chart-canvas-wrapper` pour un dimensionnement fluide des graphiques Chart.js sur mobile.
 
 ## Évolution vers une API réelle
 

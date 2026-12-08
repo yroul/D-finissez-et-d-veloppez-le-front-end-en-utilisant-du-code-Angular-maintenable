@@ -50,8 +50,17 @@ src/app/
 - **Data access centralized in `DataService`** (`services/data.service.ts`): pages/components never call `HttpClient` and contain no hardcoded data.
 - **Typed models** (`models/`): `Olympic` and `Participation` interfaces, no `any` in app code.
 - **Simple responsibilities**: pages orchestrate data + navigation; components display inputs and emit UI events.
-- **Routing**: dashboard at `/`, country detail at `/country/:id` (numeric id). Invalid ids redirect to not-found.
+- **Routing**: dashboard at `/`, country detail at `/country/:id` (numeric id). Invalid or unknown ids display an inline error message on the detail page with a back button; unknown routes redirect to `not-found`.
+- **Data ordering & charts**: dashboard countries are sorted by medal count, country detail timeline points are sorted chronologically by year, and the pie chart uses a custom hover tooltip.
+- **Responsive layout**: PicoCSS styling paired with a shared 4/8/12-column CSS grid (`.page-grid` in `src/styles.scss`: vertical stack on mobile `<= 767px`, full-width chart on tablet `768px–1199px`, side-by-side header and chart on desktop `>= 1200px`) and fluid Chart.js canvas sizing (`maintainAspectRatio: false`).
 - **Cache**: `DataService` keeps a simple in-memory cache to avoid refetching when navigating between pages.
+
+## Limitations
+
+- **Mock data only**: data is read statically from `src/assets/mock/olympic.json` without server persistence or pagination.
+- **Chart accessibility**: Chart.js renders onto `<canvas>` elements (`role="img"` and `aria-label` are set, but individual pie slices are not keyboard-navigable).
+- **Fixed pie palette**: `PieChartComponent` defines 6 slice colors; additional countries in a larger dataset would need an expanded or generated palette.
+- **Test coverage**: unit tests currently cover `AppComponent` and `NotFoundComponent`; `DataService`, pages, and chart components do not yet have dedicated specs.
 
 ## Documentation
 
