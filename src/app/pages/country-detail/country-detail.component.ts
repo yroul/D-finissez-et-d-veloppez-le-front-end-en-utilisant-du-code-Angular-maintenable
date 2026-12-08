@@ -55,10 +55,12 @@ export class CountryDetailComponent {
 
   readonly titlePage = computed(() => this.olympic()?.country ?? '');
   readonly points = computed<LineChartPoint[]>(() =>
-    (this.olympic()?.participations ?? []).map((participation) => ({
-      year: participation.year,
-      medals: participation.medalsCount,
-    }))
+    (this.olympic()?.participations ?? [])
+      .map((participation) => ({
+        year: participation.year,
+        medals: participation.medalsCount,
+      }))
+      .sort((a, b) => a.year - b.year)
   );
   readonly dataEntries = computed<HeaderDataEntry[]>(() => {
     const olympic = this.olympic();
