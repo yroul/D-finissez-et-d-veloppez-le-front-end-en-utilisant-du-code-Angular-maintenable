@@ -52,6 +52,7 @@ src/app/
   pages/        # Route pages (dashboard, country-detail, not-found)
   services/     # Data access (DataService)
   models/       # TypeScript interfaces (Olympic, Participation)
+  testing/      # Shared test fixtures and Chart.js helpers
 ```
 
 ## Main decisions
@@ -73,5 +74,5 @@ src/app/
 
 ## Documentation
 
-- `notes-architecture.md`: target architecture and migration notes.
+- `notes-architecture.md`: initial project analysis and historical migration notes (legacy, kept for context).
 - `ARCHITECTURE.md`: implemented architecture and data flow.

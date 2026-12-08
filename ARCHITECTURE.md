@@ -21,6 +21,7 @@ src/app/
 │   └── participation.ts         # Interface Participation
 ├── services/
 │   └── data.service.ts          # Point d'accès unique aux données
+├── testing/                     # Fixtures partagées et helpers de test Chart.js
 ├── app.config.ts                # Configuration de l'application (providers)
 ├── app.routes.ts                # Définition des routes
 ├── app.component.*              # Composant racine (shell avec router-outlet)

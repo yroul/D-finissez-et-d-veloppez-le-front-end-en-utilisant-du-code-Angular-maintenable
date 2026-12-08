@@ -1,4 +1,7 @@
 # Analyse projet étape 1
+
+> **Document historique.** Cette note décrit l'état initial du projet et l'architecture cible planifiée avant le refactor Angular 22. Les chemins (`home`, `country`), les contrats et la section migration ne reflètent plus l'application actuelle : voir `README.md` et `ARCHITECTURE.md` pour la documentation à jour.
+
 Aucun composant d'UI, seulement des pages (home, country).
 
 ## Problèmes fonctionnels
