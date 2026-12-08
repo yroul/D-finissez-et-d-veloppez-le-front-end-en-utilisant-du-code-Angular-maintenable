@@ -44,11 +44,13 @@ export class DashboardComponent {
   readonly loading = computed(() => this.state().loading);
   readonly error = computed(() => this.state().error);
   readonly slices = computed<PieSlice[]>(() =>
-    this.state().olympics.map((olympic) => ({
-      id: olympic.id,
-      name: olympic.country,
-      value: olympic.participations.reduce((sum, participation) => sum + participation.medalsCount, 0),
-    }))
+    this.state()
+      .olympics.map((olympic) => ({
+        id: olympic.id,
+        name: olympic.country,
+        value: olympic.participations.reduce((sum, participation) => sum + participation.medalsCount, 0),
+      }))
+      .sort((a, b) => a.value - b.value)
   );
   readonly dataEntries = computed<HeaderDataEntry[]>(() => {
     const olympics = this.state().olympics;
