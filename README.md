@@ -5,7 +5,7 @@ Angular application that displays Olympic medals data on a dashboard and a count
 ## Prerequisites
 
 - Node.js and npm
-- Angular CLI (project uses Angular 18)
+- Angular CLI (project uses Angular 22)
 
 Install dependencies:
 
@@ -55,5 +55,5 @@ src/app/
 
 ## Documentation
 
-- `notes-architecture.md`: step 1 analysis + step 2 target architecture and migration notes.
+- `notes-architecture.md`: target architecture and migration notes.
 - `ARCHITECTURE.md`: implemented architecture and data flow.
