@@ -84,6 +84,16 @@ export class PieChartComponent implements AfterViewInit, OnChanges, OnDestroy {
             this.sliceSelected.emit(selectedSlice.id);
           }
         },
+        plugins: {
+          tooltip: {
+          backgroundColor: '#0b868f',
+          displayColors: false,
+          padding: 10,
+          callbacks: {
+            label: (item) => `🏅${item.formattedValue}`,            
+          },
+        },
+        }
       },
     });
   }
