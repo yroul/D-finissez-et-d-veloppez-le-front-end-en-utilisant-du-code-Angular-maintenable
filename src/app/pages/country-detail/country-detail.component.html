@@ -1,18 +1,16 @@
-<section class="country-detail">
+<section class="country-detail page-grid">
   @if (loading()) {
-    <p class="status">Loading data...</p>
+    <p class="status page-grid__full" role="status">Loading data...</p>
   } @else if (error()) {
-    <p class="status status-error" role="alert">Unable to load country data. Please try again later.
-    </p>
-    
+    <p class="status status-error page-grid__full" role="alert">Unable to load country data. Please try again later.</p>
   } @else if (notFound()) {
-    <p class="status status-error" role="alert">Country not found. Please check the URL or go back.</p>
+    <p class="status status-error page-grid__full" role="alert">Country not found. Please check the URL or go back.</p>
   } @else if (olympic()) {
-    <app-header [title]="titlePage()" [dataEntries]="dataEntries()" />
-    <app-line-chart [points]="points()" />
+    <app-header class="page-grid__header" [title]="titlePage()" [dataEntries]="dataEntries()" />
+    <app-line-chart class="page-grid__content" [points]="points()" />
   }
 
-  <div class="back-button-container">
+  <div class="back-button-container page-grid__full">
     <button type="button" routerLink="/" aria-label="Go back to dashboard">Go back</button>
   </div>
 </section>

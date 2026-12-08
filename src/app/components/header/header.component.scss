@@ -1,8 +1,7 @@
 .page-header {
-  margin-bottom: 2rem;
+  margin-bottom: 0;
   text-align: center;
 }
-
 
 .stats {
   display: grid;
@@ -12,14 +11,26 @@
 }
 
 .stat-card {
+  margin: 0;
+  text-align: center;
 
-  >div:first-child{
+  > div:first-child {
     color: var(--pico-muted-color);
     font-size: 1rem;
   }
-  >div:last-child{
+
+  > div:last-child {
     color: var(--pico-primary);
   }
-  
+}
+
+@media (min-width: 1200px) {
+  .page-header {
+    text-align: left;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
 }
 

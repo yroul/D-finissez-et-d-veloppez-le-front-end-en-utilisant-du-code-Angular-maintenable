@@ -3,3 +3,61 @@
   $theme-color: "cyan"
 );
 
+.status {
+  text-align: center;
+  margin: 1rem 0;
+}
+
+.status-error {
+  color: var(--pico-del-color);
+}
+
+// Mobile (<= 767px): 4 columns, vertical stack
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.page-grid__header,
+.page-grid__content,
+.page-grid__full {
+  grid-column: 1 / -1;
+}
+
+// Tablet (768px - 1199px): 8 columns, full-width chart
+@media (min-width: 768px) {
+  .page-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .page-grid__header,
+  .page-grid__content,
+  .page-grid__full {
+    grid-column: 1 / -1;
+  }
+}
+
+// Desktop (>= 1200px): 12 columns, side-by-side layout
+@media (min-width: 1200px) {
+  .page-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .page-grid__header {
+    grid-column: 1 / span 4;
+  }
+
+  .page-grid__content {
+    grid-column: 5 / -1;
+  }
+
+  .page-grid__full {
+    grid-column: 1 / -1;
+  }
+}
+

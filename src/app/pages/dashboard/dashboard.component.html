@@ -1,13 +1,13 @@
-<section class="dashboard">
-  <app-header [title]="titlePage" [dataEntries]="dataEntries()" />
+<section class="dashboard page-grid">
+  <app-header class="page-grid__header" [title]="titlePage" [dataEntries]="dataEntries()" />
 
   @if (loading()) {
-    <p class="status">Loading data...</p>
+    <p class="status page-grid__content" role="status">Loading data...</p>
   } @else if (error()) {
-    <p class="status status-error">{{ error() }}</p>
+    <p class="status status-error page-grid__content" role="alert">{{ error() }}</p>
   } @else if (slices().length === 0) {
-    <p class="status">No data available.</p>
+    <p class="status page-grid__content">No data available.</p>
   } @else {
-    <app-pie-chart [slices]="slices()" (sliceSelected)="onSliceSelected($event)" />
+    <app-pie-chart class="page-grid__content" [slices]="slices()" (sliceSelected)="onSliceSelected($event)" />
   }
 </section>
